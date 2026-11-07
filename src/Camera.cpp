@@ -426,9 +426,13 @@ Camera::setup_ddr_phoxi()
 			  &PhoXiCapturingSettings::CodingStrategy, _1,
 			  false, "CodingStrategy"),
 		"Coding strategy",
-		{{"Normal",	      PhoXiCodingStrategy::Normal},
-		 {"Interreflections", PhoXiCodingStrategy::Interreflections},
-		 {"HighFrequency",    PhoXiCodingStrategy::HighFrequency}});
+		{{"Normal",	          PhoXiCodingStrategy::Normal},
+		 {"Interreflections",     PhoXiCodingStrategy::Interreflections},
+		 {"HighFrequency",        PhoXiCodingStrategy::HighFrequency},
+		 {"Sparse",               PhoXiCodingStrategy::Sparse},
+		 {"FastNormal",           PhoXiCodingStrategy::FastNormal},
+		 {"FastInterreflections", PhoXiCodingStrategy::FastInterreflections},
+                });
 
       // 2.8 CodingQuality
 	if (_device->CapturingSettings->CodingQuality !=
@@ -538,6 +542,86 @@ Camera::setup_ddr_phoxi()
 		      &PhoXiCapturingSettings::LEDShutterMultiplier, _1,
 		      false, "LEDShutterMultiplier"),
 	    "LED shutter multiplier", {1, 20});
+
+      // 2.17 MaintenanceMode
+	_ddr.registerEnumVariable<int>(
+	    "capturing_settings.maintenance_mode",
+	    _device->CapturingSettings->MaintenanceMode,
+	    std::bind(&Camera::set_field<PhoXiCapturingSettings,
+                                         PhoXiMaintenanceMode>,
+                      this,
+		      &PhoXi::CapturingSettings,
+		      &PhoXiCapturingSettings::MaintenanceMode, _1,
+		      false, "MaintenanceMode"),
+	    "Maintenance mode",
+	    {{"Off",	PhoXiMaintenanceMode::Off},
+	     {"Rising",	PhoXiMaintenanceMode::Auto}});
+
+      // 2.18 Iso
+	const auto	iso = _device->SupportedColorIso.GetValue();
+	if (iso.size() > 1)
+	{
+            const auto
+                capturing_settings = _device->CapturingSettings.GetValue();
+	    std::map<std::string, int>	enum_iso;
+	    size_t			idx = 0;
+	    for (size_t i = 0; i < iso.size(); ++i)
+	    {
+		enum_iso.emplace(std::to_string(iso[i]), iso[i]);
+		if (iso[i] == capturing_settings.Iso)
+		    idx = i;
+	    }
+	    _ddr.registerEnumVariable<int>(
+		"capturing_settings.iso", iso[idx],
+		std::bind(&Camera::set_field<PhoXiCapturingSettings, int>,
+                          this,
+			  &PhoXi::CapturingSettings,
+			  &PhoXiCapturingSettings::Iso, _1,
+                          false, "Iso"),
+		"Color ISO", enum_iso);
+	}
+
+      // 2.19 Hdr
+	_ddr.registerEnumVariable<int>(
+	    "capturing_settings.hdr",
+	    _device->CapturingSettings->Hdr,
+	    std::bind(&Camera::set_field<PhoXiCapturingSettings, PhoXiHDR>,
+                      this,
+		      &PhoXi::CapturingSettings,
+		      &PhoXiCapturingSettings::Hdr, _1,
+		      false, "HDR"),
+	    "HDR",
+	    {{"Off",	PhoXiHDR::Off},
+	     {"Medium",	PhoXiHDR::Medium},
+	     {"Strong",	PhoXiHDR::Strong}});
+
+      // 2.20 EarlyTransfer
+	_ddr.registerEnumVariable<int>(
+	    "capturing_settings.early_transfer",
+	    _device->CapturingSettings->EarlyTransfer,
+	    std::bind(&Camera::set_field<PhoXiCapturingSettings,
+                                         PhoXiEarlyTransfer>,
+                      this,
+		      &PhoXi::CapturingSettings,
+		      &PhoXiCapturingSettings::EarlyTransfer, _1,
+		      false, "EarlyTransfer"),
+	    "Early transfer",
+	    {{"Off",    	  PhoXiEarlyTransfer::Off},
+	     {"ColorCameraImage", PhoXiEarlyTransfer::ColorCameraImage}});
+
+      // 2.21 MultiCaptureHDR
+	_ddr.registerEnumVariable<int>(
+	    "capturing_settings.multi_capture_hdr",
+	    _device->CapturingSettings->MultiCaptureHDR,
+	    std::bind(&Camera::set_field<PhoXiCapturingSettings,
+                                         PhoXiMultiCaptureHDR>,
+                      this,
+		      &PhoXi::CapturingSettings,
+		      &PhoXiCapturingSettings::MultiCaptureHDR, _1,
+		      false, "MultiCaptureHDR"),
+	    "Multi capture HDR",
+	    {{"Off",            PhoXiMultiCaptureHDR::Off},
+	     {"DualPower",	PhoXiMultiCaptureHDR::DualPower}});
     }
 }
 
@@ -616,6 +700,69 @@ Camera::setup_ddr_motioncam()
 	    {{"Falling",	PhoXiHardwareTriggerSignal::Falling},
 	     {"Rising",		PhoXiHardwareTriggerSignal::Rising},
 	     {"Both",		PhoXiHardwareTriggerSignal::Both}});
+
+      // 1.7 MaintenanceMode
+	_ddr.registerEnumVariable<int>(
+	    "motioncam.maintenance_mode",
+	    _device->MotionCam->MaintenanceMode,
+	    std::bind(&Camera::set_field<PhoXiMotionCam,
+                                         PhoXiMaintenanceMode>,
+                      this,
+		      &PhoXi::MotionCam,
+		      &PhoXiMotionCam::MaintenanceMode, _1,
+		      false, "MaintenanceMode"),
+	    "Maintenance mode",
+	    {{"Off",	PhoXiMaintenanceMode::Off},
+	     {"Rising",	PhoXiMaintenanceMode::Auto}});
+
+      // 1.8 Iso
+	const auto	iso = _device->SupportedColorIso.GetValue();
+	if (iso.size() > 1)
+	{
+            const auto	motioncam = _device->MotionCam.GetValue();
+	    std::map<std::string, int>	enum_iso;
+	    size_t			idx = 0;
+	    for (size_t i = 0; i < iso.size(); ++i)
+	    {
+		enum_iso.emplace(std::to_string(iso[i]), iso[i]);
+		if (iso[i] == motioncam.Iso)
+		    idx = i;
+	    }
+	    _ddr.registerEnumVariable<int>(
+		"motioncam.iso", iso[idx],
+		std::bind(&Camera::set_field<PhoXiMotionCam, int>, this,
+			  &PhoXi::MotionCam,
+			  &PhoXiMotionCam::Iso, _1, false, "Iso"),
+		"Color ISO", enum_iso);
+	}
+
+      // 1.9 EarlyTransfer
+	_ddr.registerEnumVariable<int>(
+	    "motioncam.early_transfer",
+	    _device->MotionCam->EarlyTransfer,
+	    std::bind(&Camera::set_field<PhoXiMotionCam,
+                                         PhoXiEarlyTransfer>,
+                      this,
+		      &PhoXi::MotionCam,
+		      &PhoXiMotionCam::EarlyTransfer, _1,
+		      false, "EarlyTransfer"),
+	    "Early transfer",
+	    {{"Off",    	  PhoXiEarlyTransfer::Off},
+	     {"ColorCameraImage", PhoXiEarlyTransfer::ColorCameraImage}});
+
+      // 1.10 MultiCaptureHDR
+	_ddr.registerEnumVariable<int>(
+	    "motioncam.multi_capture_hdr",
+	    _device->MotionCam->MultiCaptureHDR,
+	    std::bind(&Camera::set_field<PhoXiMotionCam,
+                                         PhoXiMultiCaptureHDR>,
+                      this,
+		      &PhoXi::MotionCam,
+		      &PhoXiMotionCam::MultiCaptureHDR, _1,
+		      false, "MultiCaptureHDR"),
+	    "Multi capture HDR",
+	    {{"Off",            PhoXiMultiCaptureHDR::Off},
+	     {"DualPower",	PhoXiMultiCaptureHDR::DualPower}});
     }
 
   // 2. MotionCam camera mode
@@ -682,10 +829,13 @@ Camera::setup_ddr_motioncam()
 			  &PhoXiMotionCamCameraMode::CodingStrategy, _1,
 			  false, "CodingStrategy"),
 		"Coding strategy",
-		{{"Normal",	      PhoXiCodingStrategy::Normal},
-		 {"Interreflections", PhoXiCodingStrategy::Interreflections},
-		 {"HighFrequency",    PhoXiCodingStrategy::HighFrequency},
-		 {"Sparse",	      PhoXiCodingStrategy::Sparse}});
+		{{"Normal",	          PhoXiCodingStrategy::Normal},
+		 {"Interreflections",     PhoXiCodingStrategy::Interreflections},
+		 {"HighFrequency",        PhoXiCodingStrategy::HighFrequency},
+		 {"Sparse",	          PhoXiCodingStrategy::Sparse},
+		 {"FastNormal",	          PhoXiCodingStrategy::FastNormal},
+		 {"FastInterreflections", PhoXiCodingStrategy::FastInterreflections},
+                });
 
       // 2.5 TextureSource
 	if (_device->MotionCamCameraMode->TextureSource !=
@@ -696,9 +846,12 @@ Camera::setup_ddr_motioncam()
 		std::bind(&Camera::set_texture_source<PhoXiMotionCamCameraMode>,
 			  this, &PhoXi::MotionCamCameraMode, _1),
 		"Source used for texture image",
-		{{"LED",	PhoXiTextureSource::LED},
-		 {"Laser",	PhoXiTextureSource::Laser},
-		 {"Color",	PhoXiTextureSource::Color}});
+		{{"LED",                PhoXiTextureSource::LED},
+		 {"Laser",              PhoXiTextureSource::Laser},
+		 {"Focus",              PhoXiTextureSource::Focus},
+		 {"Color",              PhoXiTextureSource::Color},
+		 {"Computed(Enhanced)",	PhoXiTextureSource::Computed_Enhanced},
+		 {"Laser(Enhanced)",	PhoXiTextureSource::Laser_Enhanced}});
     }
 
   // 3. MotionCam scanner mode
@@ -739,7 +892,9 @@ Camera::setup_ddr_motioncam()
 		"Coding  strategy",
 		{{"Normal",	      PhoXiCodingStrategy::Normal},
 		 {"Interreflections", PhoXiCodingStrategy::Interreflections},
-		 {"HighFrequency",    PhoXiCodingStrategy::HighFrequency}});
+		 {"HighFrequency",    PhoXiCodingStrategy::HighFrequency},
+		 {"Sparse",           PhoXiCodingStrategy::Sparse},
+		 {"FastNormal",       PhoXiCodingStrategy::FastNormal}});
 
       // 3.4 coding quality
 	if (_device->MotionCamScannerMode->CodingQuality !=
