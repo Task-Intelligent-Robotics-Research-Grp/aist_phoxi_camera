@@ -67,10 +67,10 @@ def launch_setup(context):
     return [
         Node(name=LaunchConfiguration('container'),
              package='rclcpp_components',
-             executable='component_container_mt',
+             executable='component_container',
              output=LaunchConfiguration('output'),
-             arguments=['--ros-args', '--log-level',
-                        LaunchConfiguration('log_level')],
+             arguments=['--executor-type multi-threaded', '--ros-args',
+                        '--log-level', LaunchConfiguration('log_level')],
              condition=UnlessCondition(
                            LaunchConfiguration('external_container'))),
         LoadComposableNodes(
