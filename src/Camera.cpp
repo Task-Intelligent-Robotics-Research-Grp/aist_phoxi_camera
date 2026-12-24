@@ -193,7 +193,7 @@ Camera::Camera(const rclcpp::NodeOptions& options)
 			       std::bind(&Camera::restore_settings, this,
 					 std::placeholders::_1,
 					 std::placeholders::_2))),
-     _it(rclcpp::Node::SharedPtr(this)),
+     _it(*this),
      _cloud_pub(create_publisher<cloud_t>("~/pointcloud",		1)),
      _normal_map_pub(	    _it.advertise("~/normal_map",		1)),
      _depth_map_pub(	    _it.advertise("~/depth_map",		1)),
