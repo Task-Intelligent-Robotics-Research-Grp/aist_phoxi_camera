@@ -213,7 +213,6 @@ Camera::Camera(const rclcpp::NodeOptions& options)
 {
     using namespace	pho::api;
 
-    RCLCPP_WARN_STREAM(get_logger(), "### OK0");
   // Check existence of PhoXiControl.
     if (!_factory.isPhoXiControlRunning())
     {
@@ -222,7 +221,6 @@ Camera::Camera(const rclcpp::NodeOptions& options)
     }
 
   // Load camera ID from the parameter.
-    RCLCPP_WARN_STREAM(get_logger(), "### OK1");
     auto	id = ddynamic_reconfigure2::declare_read_only_parameter(
 			 this, "id", "InstalledExamples-basic-example");
     for (size_t pos; (pos = id.find('\"')) != std::string::npos; )
@@ -264,7 +262,6 @@ Camera::Camera(const rclcpp::NodeOptions& options)
     }
 
   // Stop acquisition.
-    RCLCPP_WARN_STREAM(get_logger(), "### OK2");
     _device->StopAcquisition();
 
     RCLCPP_INFO_STREAM(get_logger(),"initializing...");
